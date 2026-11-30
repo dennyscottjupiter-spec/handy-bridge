@@ -1,6 +1,6 @@
 # ---
 # purpose: preset -> locked-down `claude -p` call (stream-json over stdin) -> Result or ClaudeError
-# exports: run(), warm(), discard_spare(), build_argv(), PRESETS, Result, ClaudeError, ClaudeTimeout
+# exports: run(), warm(), spare_age(), discard_spare(), build_argv(), PRESETS, Result, ClaudeError, ClaudeTimeout
 # gotcha: a pre-booted "spare" claude waits on stdin so a dictation skips ~1 s of startup
 # ---
 """Run one Handy post-processing request through `claude -p` on the Pro subscription.
@@ -123,6 +123,12 @@ def warm(preset=None, *, cmd=None, cwd=None):
         old, _spare = _spare, (job, proc, time.monotonic())
     if old:
         old[1].kill()  # an idle spare holds no dictation; closing stdin alone would also end it
+
+
+def spare_age():
+    """Seconds since the waiting spare started, or None if there is none (dashboard badge)."""
+    spare = _spare
+    return None if spare is None or spare[1].poll() is not None else time.monotonic() - spare[2]
 
 
 def discard_spare():

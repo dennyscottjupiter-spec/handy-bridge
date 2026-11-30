@@ -1,6 +1,8 @@
 import io
+import os
 import time
 import unittest
+from unittest import mock
 
 from rich.console import Console
 
@@ -107,6 +109,31 @@ class Requests(unittest.TestCase):
         text = screen(dash)
         self.assertIn("Handy connected", text)
         self.assertIn("2 rejected", text)
+
+    def test_last_result_sparkline_and_warm_badge(self):
+        ages = [None, 1.0, 9.0]
+        dash = dashboard.Dashboard(spare_age=lambda: ages.pop(0) if len(ages) > 1 else ages[0])
+        self.assertIn("Claude cold", screen(dash))
+        self.assertIn("Claude warming", screen(dash))
+        for secs in (1.2, 4.0, 9.5):
+            dash.event("done", preset="haiku-low", result=result(), seconds=secs)
+        text = screen(dash)
+        self.assertIn("Claude warm", text)
+        self.assertIn("Last  ✓ 9.5 s · Haiku 5.5", text)
+        self.assertIn("▂▄█", text)  # one bar per latency, scaled to the slowest
+        dash.event("fail", preset="haiku-low", kind="limit", seconds=1.0)
+        self.assertIn("Last  ✗ limit · Pro limit reached", screen(dash, width=160))
+
+    def test_colours_reach_the_screen(self):
+        dash = dashboard.Dashboard()
+        dash.event("done", preset="haiku-low", result=result(), seconds=1.0)
+        with mock.patch.dict(os.environ):
+            os.environ.pop("NO_COLOR", None)  # set when the suite runs inside Claude Code; rich then drops colour
+            console = Console(file=io.StringIO(), width=120, color_system="truecolor", force_terminal=True)
+        console.print(dash.render())
+        out = console.file.getvalue()
+        self.assertIn("\x1b[38;2;48;209;88m", out)  # green, the fast-latency colour
+        self.assertIn("\x1b[1;38;2;191;90;242m", out)  # purple start of the gradient title
 
     def test_unknown_events_are_ignored(self):
         dash = dashboard.Dashboard()

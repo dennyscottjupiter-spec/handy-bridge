@@ -59,18 +59,20 @@ def start_handy():
 
 def main():
     token = read_token()
-    dash = Dashboard(f"{server.HOST}:{server.PORT}")
+    dash = Dashboard(f"{server.HOST}:{server.PORT}", spare_age=claude_runner.spare_age)
     try:
         srv = server.Server(token, on_event=dash.event, port=server.PORT)
     except OSError:
+        say = Console(soft_wrap=True).print
         if is_bridge(server.PORT):
             if not handy_running():
                 start_handy()
-            print(f"handy-bridge is already running on {server.HOST}:{server.PORT}. This window can close.")
+            say(f"[#30D158]●[/] handy-bridge is already running on [bold]{server.HOST}:{server.PORT}[/]. "
+                "[#8E8E93]This window can close.[/]")
             time.sleep(6)
             return 0
-        print(f"⚠ {server.HOST}:{server.PORT} is held by another program, not handy-bridge. "
-              "Handy would send your dictation there: close that program, then start Handy × Claude again.")
+        say(f"[bold #FF9F0A]⚠ {server.HOST}:{server.PORT} is held by another program, not handy-bridge.[/] "
+            "Handy would send your dictation there: close that program, then start Handy × Claude again.")
         time.sleep(6)
         return 1
     threading.Thread(target=srv.serve_forever, daemon=True).start()

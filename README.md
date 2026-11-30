@@ -41,7 +41,7 @@ Requirements: Windows 11, Windows Terminal, Python 3.12 with `rich`, Handy 0.10.
   ★ = default. On a 1-minute rambling dictation and a messy raw transcript (36 runs), `sonnet-low` kept the meaning every time and was the fastest (~2 s). `haiku-low` once "applied" a spoken correction and dropped a number, and Haiku at medium/high effort took 6–7 s. Sonnet and Opus use more of your Pro limits than Haiku.
 - **LM Studio models** sit in the same Model list as `lmstudio/<name>` (e.g. `lmstudio/my/gemma-4-26b-unsloth-64k`) whenever LM Studio's local server runs on `127.0.0.1:1234`. Picking one sends the dictation to LM Studio instead of Claude, with Handy's request unchanged; pick a Claude preset to switch back. Load the model in LM Studio first: a cold load can pass Handy's 60 s limit, and then Handy pastes the raw text.
 - **Speed:** the bridge keeps one Claude process booted and waiting (about 200 MB of RAM, no dictation in it), so each dictation skips ~1 s of startup: 1.85 s → 0.99 s on `haiku-low` on a slow laptop. The spare is rebooted every 30 min and closed with the bridge.
-- **Dashboard** (the Windows Terminal window): status, the request in progress against Handy's 60 s limit, the last 8 requests (model, latency, tokens, cost) and session totals. "API-equiv. cost" is what the same tokens would cost on the paid API; on Pro you pay nothing extra.
+- **Dashboard** (the Windows Terminal window): status, whether a warm Claude is waiting (⚡ warm · ◌ warming · ○ cold), the request in progress against Handy's 60 s limit, the last result, the last 8 requests (model, latency coloured green/orange/red, tokens, cost), a latency sparkline and session totals. "API-equiv. cost" is what the same tokens would cost on the paid API; on Pro you pay nothing extra.
 - **Stop it:** press Ctrl+C or close the window. Handy keeps working and pastes your raw text until the bridge is back.
 
 ## When something goes wrong
@@ -78,7 +78,7 @@ Handy never loses a dictation. If Claude fails or takes longer than 55 s, Handy 
 
 ```bash
 py -3.12 -m pip install hypothesis              # dev only: property tests
-py -3.12 -X utf8 -m unittest discover tests   # 129 tests, ~30 s, no network, no Pro usage (fake claude stub)
+py -3.12 -X utf8 -m unittest discover tests   # 133 tests, ~30 s, no network, no Pro usage (fake claude stub)
 ```
 
 `tests/test_properties_*.py` are property tests (Hypothesis): one per bug ever fixed, plus the invariants (privacy, status codes, the bridge always answers). They run 20 random inputs each by default; set `PROPERTY_EXAMPLES=300` for a deep run.
@@ -90,4 +90,9 @@ py -3.12 -X utf8 -m unittest discover tests   # 129 tests, ~30 s, no network, no
 | `lmstudio.py` | `lmstudio/<id>` models → pass-through to LM Studio on 127.0.0.1:1234 |
 | `claude_runner.py` | preset → locked-down `claude -p` call → result or classified error |
 | `dashboard.py` | `rich` live UI (counts only) |
+| `theme.py` | dashboard palette, labels, gradient title, latency sparkline |
 | `setup_handy.py` | token, Handy settings patch, shortcuts |
+
+## License
+
+[MIT](LICENSE)

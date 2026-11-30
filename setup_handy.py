@@ -151,6 +151,7 @@ def main():
         bridge.start_handy()  # don't leave the user without the Handy we just quit
         raise
     print("→ Starting Handy × Claude now…")
+    os.environ.pop("NO_COLOR", None)  # Claude Code sets it; the bridge window would inherit it and lose all colour
     os.startfile(start_menu)
 
 

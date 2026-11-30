@@ -161,6 +161,17 @@ class Main(unittest.TestCase):
                 sh.main()
         start.assert_called_once()
 
+    def test_bridge_window_does_not_inherit_no_color(self):
+        # Claude Code exports NO_COLOR=1; the bridge window opened from here came up colourless.
+        seen = {}
+        with mock.patch.object(sh, "load_or_create_token", return_value=TOKEN), \
+                mock.patch.object(sh, "stop_handy"), mock.patch.object(sh, "apply_settings"), \
+                mock.patch.object(sh, "create_shortcuts", return_value="x.lnk"), \
+                mock.patch.dict(sh.os.environ, {"NO_COLOR": "1"}), contextlib.redirect_stdout(io.StringIO()), \
+                mock.patch.object(sh.os, "startfile", side_effect=lambda _: seen.update(env=dict(sh.os.environ))):
+            sh.main()
+        self.assertNotIn("NO_COLOR", seen["env"])
+
 
 class Token(unittest.TestCase):
     def test_created_once_then_reused(self):

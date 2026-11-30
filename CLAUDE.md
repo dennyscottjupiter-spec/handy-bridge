@@ -28,6 +28,7 @@ Localhost OpenAI-compatible bridge: Handy 0.10.x post-processing → `claude -p`
 - `Handler.log_message` stays a no-op. `Server.handle_error` emits only the exception class name.
 
 ## Testing gotchas
+- Claude Code exports `NO_COLOR=1`, and rich then strips every colour, even with `force_terminal`. A bridge window started from a Claude Code session inherits it, so drop it first: `setup_handy.main` does, and colour tests clear it.
 - Dashboard screenshots: `Console(record=True).export_svg()` loads a web font from cdnjs and hangs offline. Strip `@font-face`, use Cascadia Mono, and run Playwright on Brave via `executable_path`.
 - Real end-to-end dictation with Windows TTS:
   - Handy's `mute_while_recording` silences the speakers while it records. Turn it off temporarily, then restore it.
