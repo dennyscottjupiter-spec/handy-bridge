@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.superpowers/
+*.bak*
+.env
+token
+*.log
+.hypothesis/
