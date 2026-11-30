@@ -84,6 +84,15 @@ class SingleInstance(unittest.TestCase):
 
 
 class Handy(unittest.TestCase):
+    def test_handy_running_survives_non_english_tasklist(self):
+        # Real pt-BR tasklist output (cp850) when Handy isn't running; used to crash under -X utf8.
+        info = "INFORMAÇÕES: não há tarefas em execução que correspondam aos critérios.\r\n".encode("cp850")
+        for out, running in ((info, False), (b"handy.exe   1234 Console   1   80.000 K\r\n", True)):
+            with mock.patch.object(bridge.subprocess, "run", return_value=mock.Mock(stdout=out)):
+                self.assertIs(bridge.handy_running(), running)
+        self.assertIsInstance(bridge.handy_running(), bool)  # the real tasklist, whatever this PC's language
+
+
     def test_start_handy_launches_hidden_and_detached(self):
         with mock.patch.object(bridge.subprocess, "Popen") as popen, \
                 mock.patch.object(bridge.os.path, "exists", return_value=True):

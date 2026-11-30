@@ -43,9 +43,10 @@ def is_bridge(port):
 
 
 def handy_running():
-    out = subprocess.run(["tasklist", "/FI", "IMAGENAME eq handy.exe", "/NH"], capture_output=True, text=True,
+    # Bytes, not text: a non-English tasklist answers in the OEM codepage ("INFORMAÇÕES"), which -X utf8 can't decode.
+    out = subprocess.run(["tasklist", "/FI", "IMAGENAME eq handy.exe", "/NH"], capture_output=True,
                          creationflags=subprocess.CREATE_NO_WINDOW).stdout
-    return "handy.exe" in out.lower()
+    return b"handy.exe" in out.lower()
 
 
 def start_handy():
